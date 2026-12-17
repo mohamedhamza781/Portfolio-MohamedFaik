@@ -6,7 +6,6 @@ import TwitterIcon from '@mui/icons-material/Twitter';
 import InstagramIcon from '@mui/icons-material/Instagram';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import EmailIcon from '@mui/icons-material/Email';
-import FavoriteIcon from '@mui/icons-material/Favorite';
 import { useSiteData } from '../../context/SiteDataContext';
 
 const Footer = () => {
@@ -109,21 +108,7 @@ const Footer = () => {
               fontWeight: 500
             }}
           >
-            © {new Date().getFullYear()} {name}. Built with{' '}
-            <FavoriteIcon
-              sx={{
-                fontSize: 13,
-                color: activeAccent,
-                animation: 'heartbeat 1.5s infinite ease-in-out',
-                '@keyframes heartbeat': {
-                  '0%': { transform: 'scale(1)' },
-                  '14%': { transform: 'scale(1.12)' },
-                  '28%': { transform: 'scale(1)' },
-                  '42%': { transform: 'scale(1.12)' },
-                  '70%': { transform: 'scale(1)' }
-                }
-              }}
-            />
+            © {new Date().getFullYear()} {name}.
           </Typography>
         </Box>
       </Container>
