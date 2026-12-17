@@ -16,6 +16,18 @@ const data = require('./data');
     await sequelize.sync();
 
     const username = process.env.ADMIN_USERNAME || 'admin';
+    const resetOnly = process.argv.includes('--reset-password');
+    if (resetOnly) {
+      const existing = await Admin.findOne({ where: { username } });
+      if (!existing) {
+        console.error('Admin "' + username + '" does not exist - run npm run seed first');
+        process.exit(1);
+      }
+      await existing.update({ password: process.env.ADMIN_PASSWORD });
+      console.log('Password updated for "' + username + '"');
+      process.exit(0);
+    }
+
     const [, created] = await Admin.findOrCreate({
       where: { username },
       defaults: {
