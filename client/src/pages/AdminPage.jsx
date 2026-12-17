@@ -26,7 +26,6 @@ import {
   ContactMail as ContactIcon,
   ViewStream as FooterIcon,
   Badge as ProfileIcon,
-  AutoAwesome as AIIcon,
   CloudDownload as DownloadIcon,
   Save as SaveIcon,
   Code as CodeIcon,
@@ -113,9 +112,6 @@ const theme = createTheme({
   },
 });
 
-const API_URL = "https://api.anthropic.com/v1/messages";
-const MODEL = "claude-sonnet-4-20250514";
-
 const STORAGE_KEYS = {
   profile: "portfolio_profile",
   hero: "portfolio_hero",
@@ -165,63 +161,6 @@ const SECTIONS = [
   { key: "messages",     label: "رسائل التواصل",  icon: <MessagesIcon /> },
   { key: "security",     label: "الأمان",          icon: <SecurityIcon /> },
 ];
-
-function AIAssistant({ section, currentData, onApply }) {
-  const [prompt, setPrompt] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [suggestion, setSuggestion] = useState(null);
-  const [error, setError] = useState(null);
-
-  const askAI = async () => {
-    if (!prompt.trim()) return;
-    setLoading(true); setError(null); setSuggestion(null);
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: MODEL, max_tokens: 1000,
-          system: `You are an expert portfolio content editor. Modify the dataset for section "${section}". Current data: ${JSON.stringify(currentData)}. Return ONLY valid JSON matching the data structure. No explanation or markdown.`,
-          messages: [{ role: "user", content: prompt }],
-        }),
-      });
-      const json = await res.json();
-      const text = json.content?.[0]?.text || "";
-      setSuggestion(JSON.parse(text.replace(/```json|```/g, "").trim()));
-    } catch {
-      setError("تعذر الحصول على استجابة الذكاء الاصطناعي.");
-    }
-    setLoading(false);
-  };
-
-  return (
-    <Paper variant="outlined" sx={{ mt: 3, p: 2.5, bgcolor: alpha(theme.palette.primary.main, 0.02), borderColor: alpha(theme.palette.primary.main, 0.15), borderRadius: 3 }}>
-      <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 1.5 }}>
-        <Typography variant="body2" sx={{ fontWeight: 700, color: "primary.dark" }}>المساعد الذكي لتوليد المحتوى</Typography>
-        <AIIcon sx={{ color: "primary.main", fontSize: 18 }} />
-      </Stack>
-      <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-        <TextField fullWidth size="small" value={prompt} onChange={(e) => setPrompt(e.target.value)}
-          placeholder="صف التغييرات التي تريدها وسيقوم الذكاء الاصطناعي بتطبيقها..."
-          onKeyDown={(e) => e.key === "Enter" && askAI()} />
-        <Button variant="contained" onClick={askAI} disabled={loading} sx={{ minWidth: 120 }}>
-          {loading ? <CircularProgress size={20} color="inherit" /> : "تطبيق ذكي"}
-        </Button>
-      </Stack>
-      {error && <Typography variant="caption" color="error" sx={{ mt: 1, display: "block" }}>{error}</Typography>}
-      {suggestion && (
-        <Box sx={{ mt: 2 }}>
-          <Paper variant="outlined" sx={{ p: 1.5, bgcolor: "#f8fafc", maxHeight: 150, overflow: "auto", mb: 1.5 }}>
-            <pre style={{ margin: 0, fontSize: "11px", fontFamily: "monospace" }}>{JSON.stringify(suggestion, null, 2)}</pre>
-          </Paper>
-          <Stack direction="row" spacing={1}>
-            <Button size="small" variant="contained" color="success" onClick={() => { onApply(suggestion); setSuggestion(null); setPrompt(""); }}>اعتماد التغيير</Button>
-            <Button size="small" variant="outlined" color="inherit" onClick={() => setSuggestion(null)}>إلغاء</Button>
-          </Stack>
-        </Box>
-      )}
-    </Paper>
-  );
-}
 
 function JsonEditor({ value, onChange }) {
   const [raw, setRaw] = useState(JSON.stringify(value, null, 2));
@@ -1463,7 +1402,6 @@ export default function PortfolioAdminDashboard() {
                     )}
                   </Paper>
 
-                  <AIAssistant section={activeSection} currentData={currentData} onApply={(v) => handleSave(activeSection, v)} />
 
                   <Paper variant="outlined" sx={{ mt: 3, overflow: "hidden", borderColor: "#e2e8f0", borderRadius: 3 }}>
                     <Stack direction="row" justifyContent="space-between" alignItems="center"
