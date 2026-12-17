@@ -225,6 +225,8 @@ const Hero = () => {
               size="large"
               startIcon={<FileDownloadIcon />}
               href={profileData.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               download={profileData.resumeUrl ? `${profileData.name || 'CV'}.pdf` : undefined}
               sx={{
                 color: 'text.secondary',

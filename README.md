@@ -1,6 +1,6 @@
 <div align="center">
 
-# Mohamed Faik Alnazly — Portfolio
+# Mohamed Faik Alnazli — Portfolio
 
 **A full-stack personal portfolio with a built-in admin dashboard.**
 Every word, project, skill and image on the site is editable from `/admin` — no redeploys, no code changes.
