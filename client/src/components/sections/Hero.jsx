@@ -115,6 +115,24 @@ const Hero = () => {
             {profileData.name}
           </Typography>
 
+          {(profileData.title || profileData.tagline) && (
+            <Box sx={{ mb: 2.5, animation: 'slideUpIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both' }}>
+              {profileData.title && (
+                <Typography
+                  variant="subtitle1"
+                  sx={{ fontSize: { xs: '1rem', md: '1.15rem' }, fontWeight: 700, color: 'text.primary', letterSpacing: '0.2px' }}
+                >
+                  {profileData.title}
+                </Typography>
+              )}
+              {profileData.tagline && (
+                <Typography variant="body2" sx={{ fontSize: { xs: '0.9rem', md: '1rem' }, color: 'text.secondary', mt: 0.5 }}>
+                  {profileData.tagline}
+                </Typography>
+              )}
+            </Box>
+          )}
+
           {roles.length > 0 && (
             <Box sx={{ height: { xs: 50, md: 70 }, mb: 3, display: 'flex', alignItems: 'center' }}>
               <Typography
