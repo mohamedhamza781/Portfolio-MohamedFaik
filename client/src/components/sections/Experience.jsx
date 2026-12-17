@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Box, Typography, Paper, Chip, Stack, useTheme, alpha, Container, Avatar,
+  Box, Typography, Paper, Chip, Stack, useTheme, alpha, Container,
 } from '@mui/material';
 import WorkIcon from '@mui/icons-material/Work';
 import SectionWrapper from '../common/SectionWrapper';
@@ -87,11 +87,12 @@ const TimelineItem = ({ job, index, isLast }) => {
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2.5, flexWrap: 'wrap', gap: 1.5 }}>
             <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
               {job.logo && (
-                <Avatar
+                <Box
+                  component="img"
                   src={job.logo}
                   alt={job.company}
-                  variant="rounded"
-                  sx={{ width: 52, height: 52, borderRadius: '14px', bgcolor: 'common.white', border: `1px solid ${alpha(theme.palette.divider, 0.2)}`, '& img': { objectFit: 'contain', p: 0.5 } }}
+                  loading="lazy"
+                  sx={{ height: 52, minWidth: 52, maxWidth: 120, width: 'auto', flexShrink: 0, objectFit: 'contain', p: 0.75, borderRadius: '14px', bgcolor: 'common.white', border: `1px solid ${alpha(theme.palette.divider, 0.2)}` }}
                 />
               )}
               <Box>
