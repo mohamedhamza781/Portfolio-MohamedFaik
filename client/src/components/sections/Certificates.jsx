@@ -55,6 +55,24 @@ const CertCard = ({ cert, index }) => {
         },
       }}
     >
+      {cert.image && (
+        <Box
+          component="a"
+          href={cert.image}
+          target="_blank"
+          rel="noopener noreferrer"
+          sx={{ display: 'block', mb: 2.5, borderRadius: '14px', overflow: 'hidden', border: `1px solid ${alpha(theme.palette.divider, 0.2)}` }}
+        >
+          <Box
+            component="img"
+            src={cert.image}
+            alt={cert.title}
+            loading="lazy"
+            sx={{ display: 'block', width: '100%', height: 170, objectFit: 'cover', bgcolor: 'common.white' }}
+          />
+        </Box>
+      )}
+
       <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2, mb: 2.5 }}>
         <Avatar
           sx={{

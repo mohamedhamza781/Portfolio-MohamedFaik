@@ -28,6 +28,7 @@ const connectDB = async (attempts = 10) => {
     try {
       await sequelize.authenticate();
       await sequelize.sync();
+      await sequelize.query('ALTER TABLE certificates ADD COLUMN IF NOT EXISTS image TEXT');
       ready = true;
       console.log('✅ PostgreSQL connected & tables synced');
       return true;

@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  Box, Typography, Paper, Chip, Stack, useTheme, alpha, Container,
+  Box, Typography, Paper, Chip, Stack, useTheme, alpha, Container, Avatar,
 } from '@mui/material';
 import WorkIcon from '@mui/icons-material/Work';
 import SectionWrapper from '../common/SectionWrapper';
@@ -85,13 +85,23 @@ const TimelineItem = ({ job, index, isLast }) => {
           }}
         >
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2.5, flexWrap: 'wrap', gap: 1.5 }}>
-            <Box>
+            <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 2 }}>
+              {job.logo && (
+                <Avatar
+                  src={job.logo}
+                  alt={job.company}
+                  variant="rounded"
+                  sx={{ width: 52, height: 52, borderRadius: '14px', bgcolor: 'common.white', border: `1px solid ${alpha(theme.palette.divider, 0.2)}`, '& img': { objectFit: 'contain', p: 0.5 } }}
+                />
+              )}
+              <Box>
               <Typography variant="h6" sx={{ fontFamily: '"Syne", sans-serif', fontWeight: 700, fontSize: '1.15rem', color: 'text.primary', mb: 0.5 }}>
                 {job.role}
               </Typography>
               <Typography variant="body2" color="secondary.main" fontWeight={700} sx={{ fontSize: '0.95rem' }}>
                 {job.company}
               </Typography>
+              </Box>
             </Box>
             <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap" gap={1}>
               {job.current && (

@@ -14,6 +14,7 @@ const Certificate = sequelize.define(
     category: { type: DataTypes.TEXT, defaultValue: '' },
     color: { type: DataTypes.TEXT, defaultValue: '#1A1A1A' },
     icon: { type: DataTypes.TEXT, defaultValue: '' },
+    image: { type: DataTypes.TEXT, defaultValue: null },
   },
   { tableName: 'certificates' }
 );

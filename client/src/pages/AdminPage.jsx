@@ -416,7 +416,7 @@ function SkillsEditor({ data, onChange }) {
   );
 }
 
-function ProjectImageUploader({ image, onUploaded }) {
+function ProjectImageUploader({ image, onUploaded, label = "رفع صورة الغلاف" }) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
   const inputRef = useRef(null);
@@ -468,7 +468,7 @@ function ProjectImageUploader({ image, onUploaded }) {
         disabled={uploading}
         startIcon={uploading ? <CircularProgress size={14} /> : <UploadIcon />}
       >
-        {uploading ? "جارٍ الرفع..." : image ? "تغيير الصورة" : "رفع صورة الغلاف"}
+        {uploading ? "جارٍ الرفع..." : image ? "تغيير الصورة" : label}
         <input ref={inputRef} type="file" accept="image/*" hidden onChange={handleUpload} />
       </Button>
       {error && <Typography variant="caption" color="error">{error}</Typography>}
@@ -540,6 +540,13 @@ function ExperienceEditor({ data, onChange }) {
             <IconButton color="error" onClick={() => onChange(data.filter((_, j) => j !== i))}><DeleteIcon /></IconButton>
           </Stack>
           <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <ProjectImageUploader
+                image={exp.logo}
+                label="رفع شعار الشركة"
+                onUploaded={(url) => { const nm = [...data]; nm[i] = { ...nm[i], logo: url }; onChange(nm); }}
+              />
+            </Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="اسم الشركة / المؤسسة" value={exp.company || ""} onChange={(e) => { const nm = [...data]; nm[i].company = e.target.value; onChange(nm); }} InputProps={{ startAdornment: <InputAdornment position="start"><ExperienceIcon fontSize="small" /></InputAdornment> }} /></Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="المسمى الوظيفي" value={exp.role || ""} onChange={(e) => { const nm = [...data]; nm[i].role = e.target.value; onChange(nm); }} /></Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="نوع العمل (Full-time / Remote...)" value={exp.type || ""} onChange={(e) => { const nm = [...data]; nm[i].type = e.target.value; onChange(nm); }} /></Grid>
@@ -577,6 +584,13 @@ function EducationEditor({ data, onChange }) {
             <IconButton color="error" onClick={() => onChange(data.filter((_, j) => j !== i))}><DeleteIcon /></IconButton>
           </Stack>
           <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <ProjectImageUploader
+                image={edu.logo}
+                label="رفع شعار الجامعة"
+                onUploaded={(url) => { const nm = [...data]; nm[i] = { ...nm[i], logo: url }; onChange(nm); }}
+              />
+            </Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="المؤسسة التعليمية" value={edu.institution || ""} onChange={(e) => { const nm = [...data]; nm[i].institution = e.target.value; onChange(nm); }} /></Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="الدرجة العلمية" value={edu.degree || ""} onChange={(e) => { const nm = [...data]; nm[i].degree = e.target.value; onChange(nm); }} /></Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="مجال الدراسة" value={edu.field || ""} onChange={(e) => { const nm = [...data]; nm[i].field = e.target.value; onChange(nm); }} /></Grid>
@@ -604,6 +618,13 @@ function CertificatesEditor({ data, onChange }) {
             <IconButton color="error" onClick={() => onChange(data.filter((_, j) => j !== i))}><DeleteIcon /></IconButton>
           </Stack>
           <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <ProjectImageUploader
+                image={cert.image}
+                label="رفع صورة الشهادة"
+                onUploaded={(url) => { const nm = [...data]; nm[i] = { ...nm[i], image: url }; onChange(nm); }}
+              />
+            </Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="عنوان الشهادة" value={cert.title || ""} onChange={(e) => { const nm = [...data]; nm[i].title = e.target.value; onChange(nm); }} /></Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="الجهة المانحة" value={cert.issuer || ""} onChange={(e) => { const nm = [...data]; nm[i].issuer = e.target.value; onChange(nm); }} /></Grid>
             <Grid item xs={12} sm={6}><TextField fullWidth size="small" label="تاريخ الإصدار" value={cert.issueDate || ""} onChange={(e) => { const nm = [...data]; nm[i].issueDate = e.target.value; onChange(nm); }} /></Grid>

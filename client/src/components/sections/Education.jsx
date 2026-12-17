@@ -44,10 +44,14 @@ const EducationCard = ({ edu, index }) => {
     >
 
       <Avatar
+        src={edu.logo || undefined}
+        alt={edu.institution}
+        variant="rounded"
         sx={{
           width: 52,
           height: 52,
           borderRadius: '14px',
+          '& img': { objectFit: 'contain', p: 0.5, bgcolor: 'common.white' },
           backgroundColor: alpha(activeAccent, 0.08),
           color: activeAccent,
           border: `1px solid ${alpha(activeAccent, 0.15)}`,
