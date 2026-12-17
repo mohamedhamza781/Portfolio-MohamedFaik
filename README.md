@@ -34,7 +34,7 @@ The site starts **empty** by design. After the first deploy you log in at `/admi
 **Admin dashboard (`/admin`)**
 - JWT login, change password / username
 - Edit profile, section texts, skills, projects, experience, education, certificates
-- Image uploads (avatar, project covers/galleries) and résumé PDF upload → Cloudinary
+- Image uploads (avatar, project covers/galleries) and résumé PDF upload → Cloudflare R2
 - Inbox for contact-form messages (read / delete)
 
 **Performance**
@@ -48,7 +48,7 @@ The site starts **empty** by design. After the first deploy you log in at `/admi
 Browser ──► Vercel (client, static)
    │
    └──► Render (server, Express) ──► Neon (PostgreSQL)
-                    └──► Cloudinary (images / PDF)
+                    └──► Cloudflare R2 (images / PDF)
 ```
 
 ### Server — modular monolith
@@ -65,7 +65,7 @@ server/src/
 │   ├── contact/  uploads/
 │   └── portfolio/            read-only aggregate → GET /api/portfolio
 │         each module: *.model.js · *.service.js · *.controller.js · *.routes.js · index.js (public interface)
-├── shared/                   config (db, cloudinary) · middleware · utils — no business logic
+├── shared/                   config (db, storage) · middleware · utils — no business logic
 └── seed/                     creates the admin user and empty singleton rows
 ```
 
@@ -134,7 +134,7 @@ npm run dev                   # http://localhost:5173  (admin: /admin/login)
 | `JWT_SECRET` | ✅ | Long random string |
 | `ADMIN_USERNAME` / `ADMIN_PASSWORD` / `ADMIN_EMAIL` | ✅ | Used by `npm run seed` |
 | `CLIENT_URL` | ✅ | Comma-separated allowed origins, e.g. the Vercel URL (trailing `/` is ignored) |
-| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | for uploads | Images + résumé |
+| `R2_ACCOUNT_ID` · `R2_ACCESS_KEY_ID` · `R2_SECRET_ACCESS_KEY` · `R2_BUCKET` · `R2_PUBLIC_URL` | for uploads | Cloudflare R2 storage for images + résumé (see below) |
 | `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `CONTACT_RECEIVER_EMAIL` | optional | Email on new contact message |
 | `PORT`, `NODE_ENV`, `JWT_EXPIRES_IN`, `DATABASE_SSL` | optional | |
 
@@ -150,10 +150,16 @@ npm run dev                   # http://localhost:5173  (admin: /admin/login)
 ### 1. Database — Neon
 Create a project in the region closest to your Render region → **Connect** → copy the connection string into `DATABASE_URL`. Tables are created automatically on first start.
 
-### 2. Server — Render
+### 2. Storage — Cloudflare R2
+1. Cloudflare dashboard → **R2 Object Storage** → create a bucket.
+2. Bucket → **Settings → Public access**: enable the `r2.dev` subdomain (quick start) or connect a custom domain (recommended for production). That URL is `R2_PUBLIC_URL`.
+3. R2 overview → **Manage API tokens** → create a token with **Object Read & Write** on that bucket → copy the Access Key ID and Secret Access Key. The Account ID is shown on the R2 overview page.
+4. Put the five `R2_*` variables in the server environment. Files are stored under `images/` and `resume/`.
+
+### 3. Server — Render
 Use **New → Blueprint** (reads [`render.yaml`](render.yaml)) or create a Web Service manually with **Root Directory** `server`, build `npm install`, start `npm start`, health check `/api/health`. Set the env vars above, then run `npm run seed` once from the Render Shell.
 
-### 3. Client — Vercel
+### 4. Client — Vercel
 Import the repo, **Root Directory** `client`, framework Vite. Set `VITE_API_BASE_URL=https://<your-service>.onrender.com/api`. [`client/vercel.json`](client/vercel.json) rewrites every route to `index.html`, so `/admin` survives a refresh. Then put the Vercel URL into the server's `CLIENT_URL`.
 
 ### Cold starts

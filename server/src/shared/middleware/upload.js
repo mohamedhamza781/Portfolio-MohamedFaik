@@ -17,8 +17,8 @@ const uploadResume = multer({
 });
 
 const imageFileFilter = (req, file, cb) => {
-  if (!file.mimetype.startsWith('image/')) {
-    return cb(new ApiError(400, 'الملف يجب أن يكون صورة (JPG, PNG, WEBP...)'));
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif'].includes(file.mimetype)) {
+    return cb(new ApiError(400, 'الملف يجب أن يكون صورة (JPG, PNG, WEBP, GIF, AVIF)'));
   }
   cb(null, true);
 };

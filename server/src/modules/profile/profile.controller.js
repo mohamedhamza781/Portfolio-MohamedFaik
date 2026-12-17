@@ -1,6 +1,6 @@
 const asyncHandler = require('../../shared/utils/asyncHandler');
 const ApiError = require('../../shared/utils/ApiError');
-const { uploadBufferToCloudinary, cloudinary } = require('../../shared/utils/uploadToCloudinary');
+const { uploadBuffer, deleteObject } = require('../../shared/utils/storage');
 const service = require('./profile.service');
 
 const getProfile = asyncHandler(async (req, res) => {
@@ -22,21 +22,18 @@ const uploadResume = asyncHandler(async (req, res) => {
     );
   }
 
-  const result = await uploadBufferToCloudinary(req.file.buffer, {
-    resource_type: 'image',
-    format: 'pdf',
-    folder: 'portfolio/resume',
-    public_id: `resume-${Date.now()}`,
+  const { key, url } = await uploadBuffer({
+    buffer: req.file.buffer,
+    contentType: 'application/pdf',
+    folder: 'resume',
   });
 
   const { profile, previousPublicId } = await service.setResume({
-    resumeUrl: result.secure_url,
-    resumePublicId: result.public_id,
+    resumeUrl: url,
+    resumePublicId: key,
   });
 
-  if (previousPublicId) {
-    cloudinary.uploader.destroy(previousPublicId, { resource_type: 'image' }).catch(() => {});
-  }
+  if (previousPublicId) deleteObject(previousPublicId);
 
   res.json({ success: true, data: profile });
 });
