@@ -14,20 +14,8 @@
 
 ## 📁 هيكلة المشروع
 
-```
-portfolio-backend/
-├── server.js                 # نقطة الدخول
-├── .env.example
-└── src/
-    ├── app.js                # إعداد Express (middleware + routes)
-    ├── config/db.js          # اتصال PostgreSQL
-    ├── models/                # Profile, Skill, Project, Experience, Education, Certificate, Contact, Admin
-    ├── controllers/           # منطق كل مسار
-    ├── routes/                 # تعريف الـ endpoints
-    ├── middleware/             # auth (JWT), errorHandler, notFound, validate
-    ├── utils/                  # asyncHandler, generateToken, ApiError
-    └── seed/                   # بيانات ابتدائية + سكربت seed
-```
+See the **Backend architecture** section in the root README — the backend is a modular monolith:
+`src/modules/<feature>` (model, service, controller, routes, public `index.js`) + `src/shared`.
 
 ## 🏗️ التشغيل
 

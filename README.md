@@ -35,3 +35,29 @@ npm install && npm run dev                      # http://localhost:5173
 1. Import the repo, **Root Directory = `frontend`**, name the project `mohamed-faik-alnazly` (URLs can't contain spaces/capitals).
 2. Env var: `VITE_API_BASE_URL = https://<service>.onrender.com/api`
 3. `vercel.json` already rewrites all routes to `index.html` (so `/admin` works on refresh).
+
+## Backend architecture — Modular Monolith
+One deployable (one Render service, one Neon DB), split internally into self-contained modules:
+
+```
+backend/src/
+├── app.js                     Express setup (security, CORS, rate-limit, error handling)
+├── modules/                   ← one folder per feature
+│   ├── index.js               module registry (the only place that lists all modules)
+│   ├── auth/                  admin login, JWT, `protect` guard
+│   ├── profile/   settings/   singleton documents
+│   ├── skills/ projects/ experience/ education/ certificates/
+│   ├── contact/   uploads/
+│   └── portfolio/             read-only aggregate: GET /api/portfolio
+│        each module: <name>.model.js · .service.js · .controller.js · .routes.js · index.js (PUBLIC interface)
+├── shared/                    infrastructure with no business logic: config (db, cloudinary), middleware, utils
+└── seed/
+```
+
+**Rules** (checked by `npm run check:boundaries` in `backend/`):
+1. A module talks to another module **only through its `index.js`** (e.g. `portfolio` calls `projects.service.list()`; it never imports `projects.model`).
+2. `shared` never imports from a feature module.
+3. A module owns its tables; no cross-module joins — ask the owner's service instead.
+
+**Add a module:** create `modules/<name>/` with an `index.js` exporting `{ mountPath, router, models }`, then add one line to `modules/index.js`.
+If a module ever needs to be scaled or deployed separately, its `index.js` is already the seam to cut along.

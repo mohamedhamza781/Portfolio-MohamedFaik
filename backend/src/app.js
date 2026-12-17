@@ -6,10 +6,10 @@ const morgan = require('morgan');
 const compression = require('compression');
 const rateLimit = require('express-rate-limit');
 
-const routes = require('./routes');
-const { isReady } = require('./config/db');
-const notFound = require('./middleware/notFound');
-const errorHandler = require('./middleware/errorHandler');
+const routes = require('./modules').router;
+const { isReady } = require('./shared/config/db');
+const notFound = require('./shared/middleware/notFound');
+const errorHandler = require('./shared/middleware/errorHandler');
 
 const app = express();
 

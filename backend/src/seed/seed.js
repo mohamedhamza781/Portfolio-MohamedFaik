@@ -3,8 +3,8 @@
 //   npm run seed:destroy   -> DROP all tables
 
 require('dotenv').config();
-const { sequelize } = require('../config/db');
-const { Admin, SiteSettings, Profile, Skill, Project, Experience, Education, Certificate } = require('../models');
+const { sequelize } = require('../shared/config/db');
+const { Admin, SiteSettings, Profile, Skill, Project, Experience, Education, Certificate } = require('../modules').models;
 const data = require('./data');
 
 (async () => {
