@@ -2,10 +2,8 @@ const SiteSettings = require('./settings.model');
 
 const SECTIONS = ['navbar', 'hero', 'about', 'contact', 'footer'];
 
-const get = async () => {
-  const [settings] = await SiteSettings.findOrCreate({ where: {}, defaults: {} });
-  return settings;
-};
+const get = async () =>
+  (await SiteSettings.findOne({ order: [['createdAt', 'ASC']] })) || SiteSettings.create({});
 
 const update = async (body) => {
   const settings = await get();

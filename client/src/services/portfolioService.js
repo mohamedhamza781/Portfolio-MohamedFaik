@@ -7,16 +7,42 @@ import { educationData, certificatesData } from '../data/education';
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
+const CACHE_KEY = 'portfolio_cache_v1';
+const CACHE_WAIT_MS = 1200;
+
+const readCache = () => {
+  try {
+    return JSON.parse(localStorage.getItem(CACHE_KEY));
+  } catch {
+    return null;
+  }
+};
+
+const writeCache = (data) => {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+  } catch {}
+};
+
 let portfolioPromise = null;
 export const getPortfolio = () => {
   if (!portfolioPromise) {
-    portfolioPromise = api
-      .get('/portfolio')
-      .then((res) => res.data.data)
-      .catch((err) => {
+    const cached = readCache();
+    const network = api.get('/portfolio').then((res) => {
+      writeCache(res.data.data);
+      return res.data.data;
+    });
+
+    if (cached) {
+      const fallback = network.catch(() => cached);
+      const timer = new Promise((resolve) => setTimeout(() => resolve(cached), CACHE_WAIT_MS));
+      portfolioPromise = Promise.race([fallback, timer]);
+    } else {
+      portfolioPromise = network.catch((err) => {
         portfolioPromise = null;
         throw err;
       });
+    }
   }
   return portfolioPromise;
 };
