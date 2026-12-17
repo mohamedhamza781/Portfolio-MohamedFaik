@@ -1,9 +1,8 @@
-# Render Blueprint — New → Blueprint → select this repo.
 services:
   - type: web
     name: portfolio-api
     runtime: node
-    rootDir: backend
+    rootDir: server
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/health
@@ -12,7 +11,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        sync: false   # Neon connection string (see README)
+        sync: false
       - key: JWT_SECRET
         generateValue: true
       - key: CLIENT_URL
@@ -20,7 +19,7 @@ services:
       - key: ADMIN_USERNAME
         value: admin
       - key: ADMIN_PASSWORD
-        sync: false   # you will be prompted for it
+        sync: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY

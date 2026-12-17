@@ -1,63 +1,176 @@
-# Mohamed Faik Alnazly — Portfolio (monorepo)
+<div align="center">
+
+# Mohamed Faik Alnazly — Portfolio
+
+**A full-stack personal portfolio with a built-in admin dashboard.**
+Every word, project, skill and image on the site is editable from `/admin` — no redeploys, no code changes.
+
+`React 18` · `Vite` · `Material UI` · `Node.js` · `Express` · `PostgreSQL (Neon)` · `Vercel` · `Render`
+
+</div>
+
+---
+
+## Overview
+
+This is a **monorepo** holding both halves of the portfolio:
+
+| Folder | What it is | Hosted on |
+|---|---|---|
+| [`client/`](client) | Single-page React app: the public site + the admin dashboard | **Vercel** |
+| [`server/`](server) | REST API (modular monolith) with JWT-protected admin endpoints | **Render** |
+| — | PostgreSQL database | **Neon** |
+
+The site starts **empty** by design. After the first deploy you log in at `/admin` and fill in your profile, skills, projects, experience, education, certificates, and the texts of every section (navbar, hero, about, contact, footer).
+
+## Features
+
+**Public site**
+- Hero, About, Skills, Projects (category filter + image gallery), Experience, Education, Certificates, Contact
+- Dark / light theme, RTL-aware, fully responsive
+- Downloadable résumé (PDF), social links, animated sections
+- Contact form → stored in the database (+ optional email notification via SMTP), rate-limited against spam
+
+**Admin dashboard (`/admin`)**
+- JWT login, change password / username
+- Edit profile, section texts, skills, projects, experience, education, certificates
+- Image uploads (avatar, project covers/galleries) and résumé PDF upload → Cloudinary
+- Inbox for contact-form messages (read / delete)
+
+**Performance**
+- The whole public site loads from **one request** (`GET /api/portfolio`) that starts before React mounts
+- gzip, ETag revalidation (`304`) so edits appear immediately yet repeat visits stay cheap
+- Code-split admin bundle and below-the-fold sections
+
+## Architecture
 
 ```
-frontend/   React + Vite + MUI           → Vercel   (project name: mohamed-faik-alnazly)
-backend/    Node + Express               → Render   (render.yaml blueprint)
-database    PostgreSQL                   → Neon
+Browser ──► Vercel (client, static)
+   │
+   └──► Render (server, Express) ──► Neon (PostgreSQL)
+                    └──► Cloudinary (images / PDF)
 ```
+
+### Server — modular monolith
+One deployable, split internally into self-contained feature modules:
+
+```
+server/src/
+├── app.js                    Express setup: security, CORS, rate limits, error handling
+├── modules/
+│   ├── index.js              module registry (the only file that lists every module)
+│   ├── auth/                 admin login, JWT, `protect` guard
+│   ├── profile/  settings/   singleton records
+│   ├── skills/  projects/  experience/  education/  certificates/
+│   ├── contact/  uploads/
+│   └── portfolio/            read-only aggregate → GET /api/portfolio
+│         each module: *.model.js · *.service.js · *.controller.js · *.routes.js · index.js (public interface)
+├── shared/                   config (db, cloudinary) · middleware · utils — no business logic
+└── seed/                     creates the admin user and empty singleton rows
+```
+
+Rules, enforced by `npm run check:boundaries`:
+1. A module talks to another module **only through its `index.js`** (e.g. `portfolio` calls `projects.service.list()`, never `projects.model`).
+2. `shared` never imports from a feature module.
+3. A module owns its tables — no cross-module queries.
+
+To add a feature: create `modules/<name>/` with an `index.js` exporting `{ mountPath, router, models }` and add one line to `modules/index.js`.
+
+### Client
+```
+client/src/
+├── components/   layout (Navbar, Footer) · sections (Hero … Contact) · common
+├── context/      ThemeContext, SiteDataContext (profile + settings, shared)
+├── services/     api.js (axios, retry for cold starts) · portfolioService.js (cached single fetch)
+├── pages/        HomePage · AdminLogin · AdminPage (lazy-loaded)
+└── theme/        MUI theme
+```
+
+## API
+
+Base URL: `https://<your-service>.onrender.com/api`. 🔒 = requires `Authorization: Bearer <token>`.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Liveness + DB status (use for uptime pings) |
+| GET | `/portfolio` | **Everything** the public site needs in one response |
+| POST | `/auth/login` | Admin login → JWT |
+| GET / PUT 🔒 | `/auth/me`, `/auth/change-password`, `/auth/update-username` | Account |
+| GET / PUT 🔒 | `/profile` | Profile (singleton) |
+| POST 🔒 | `/profile/resume` | Upload résumé PDF |
+| GET / PUT 🔒 | `/settings` | Navbar / hero / about / contact / footer texts |
+| GET · POST 🔒 · PUT 🔒 · DELETE 🔒 | `/skills` `/projects` `/experience` `/education` `/certificates` | Collections (`/projects?category=&technology=`, `/projects/:id`) |
+| POST | `/contact` | Public contact form (5 / 15 min per IP) |
+| GET · PUT 🔒 · DELETE 🔒 | `/contact`, `/contact/:id/read`, `/contact/:id` | Inbox |
+| POST 🔒 | `/uploads/image` | Upload an image |
 
 ## Local development
+
+Requirements: Node ≥ 18 and a PostgreSQL database (local, or a free [Neon](https://neon.tech) project).
+
 ```bash
-# 1) backend  (needs a local PostgreSQL)
-cd backend && cp .env.example .env     # set DATABASE_URL, JWT_SECRET, ADMIN_PASSWORD
-npm install && npm run seed && npm run dev      # http://localhost:5000/api/health
+git clone https://github.com/mohamedhamza781/Portfolio-MohamedFaik.git
+cd Portfolio-MohamedFaik
 
-# 2) frontend
-cd frontend && cp .env.example .env
-npm install && npm run dev                      # http://localhost:5173
+# server
+cd server
+cp .env.example .env          # fill DATABASE_URL, JWT_SECRET, ADMIN_PASSWORD, ...
+npm install
+npm run seed                  # creates tables + the admin user
+npm run dev                   # http://localhost:5000/api/health
+
+# client (second terminal)
+cd client
+cp .env.example .env          # VITE_API_BASE_URL=http://localhost:5000/api
+npm install
+npm run dev                   # http://localhost:5173  (admin: /admin/login)
 ```
 
-## Deploy
+### Server environment variables
 
-### Database → Neon
-1. neon.tech → create a project. **Pick the region closest to your Render region** (e.g. Frankfurt ↔ Frankfurt) — every query crosses that link.
-2. Dashboard → **Connect** → copy the connection string (the pooled `-pooler` one is fine). It already contains `sslmode=require`.
+| Variable | Required | Notes |
+|---|---|---|
+| `DATABASE_URL` | ✅ | Neon connection string (`…?sslmode=require`). SSL is auto-enabled for non-local hosts |
+| `JWT_SECRET` | ✅ | Long random string |
+| `ADMIN_USERNAME` / `ADMIN_PASSWORD` / `ADMIN_EMAIL` | ✅ | Used by `npm run seed` |
+| `CLIENT_URL` | ✅ | Comma-separated allowed origins, e.g. the Vercel URL (trailing `/` is ignored) |
+| `CLOUDINARY_CLOUD_NAME` / `_API_KEY` / `_API_SECRET` | for uploads | Images + résumé |
+| `SMTP_HOST` `SMTP_PORT` `SMTP_USER` `SMTP_PASS` `CONTACT_RECEIVER_EMAIL` | optional | Email on new contact message |
+| `PORT`, `NODE_ENV`, `JWT_EXPIRES_IN`, `DATABASE_SSL` | optional | |
 
-### Backend → Render
-1. Render → **New → Blueprint** → pick this repo (reads `render.yaml`).
-   Or manually: Web Service, **Root Directory = `backend`**, build `npm install`, start `npm start`.
-2. Env vars: `DATABASE_URL` (the Neon string), `JWT_SECRET`, `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `CLIENT_URL` (= your Vercel URL), `CLOUDINARY_*`.
-3. Tables are created automatically on first start. Create the admin user once from the Render Shell: `npm run seed`.
-4. Neon's free compute also auto-suspends after 5 min idle (first query ~0.5-1 s to wake) — the keep-awake ping below keeps it warm too.
-5. **Keep it awake** (free web services sleep after 15 min → 30-50 s cold start): create a free UptimeRobot / cron-job.org monitor hitting `https://<service>.onrender.com/api/health` every 5 min.
+### Client environment variables
 
-### Frontend → Vercel
-1. Import the repo, **Root Directory = `frontend`**, name the project `mohamed-faik-alnazly` (URLs can't contain spaces/capitals).
-2. Env var: `VITE_API_BASE_URL = https://<service>.onrender.com/api`
-3. `vercel.json` already rewrites all routes to `index.html` (so `/admin` works on refresh).
+| Variable | Notes |
+|---|---|
+| `VITE_API_BASE_URL` | Must end with `/api` |
+| `VITE_USE_MOCK` | `true` = bundled mock data instead of the API (off by default) |
 
-## Backend architecture — Modular Monolith
-One deployable (one Render service, one Neon DB), split internally into self-contained modules:
+## Deployment
 
-```
-backend/src/
-├── app.js                     Express setup (security, CORS, rate-limit, error handling)
-├── modules/                   ← one folder per feature
-│   ├── index.js               module registry (the only place that lists all modules)
-│   ├── auth/                  admin login, JWT, `protect` guard
-│   ├── profile/   settings/   singleton documents
-│   ├── skills/ projects/ experience/ education/ certificates/
-│   ├── contact/   uploads/
-│   └── portfolio/             read-only aggregate: GET /api/portfolio
-│        each module: <name>.model.js · .service.js · .controller.js · .routes.js · index.js (PUBLIC interface)
-├── shared/                    infrastructure with no business logic: config (db, cloudinary), middleware, utils
-└── seed/
-```
+### 1. Database — Neon
+Create a project in the region closest to your Render region → **Connect** → copy the connection string into `DATABASE_URL`. Tables are created automatically on first start.
 
-**Rules** (checked by `npm run check:boundaries` in `backend/`):
-1. A module talks to another module **only through its `index.js`** (e.g. `portfolio` calls `projects.service.list()`; it never imports `projects.model`).
-2. `shared` never imports from a feature module.
-3. A module owns its tables; no cross-module joins — ask the owner's service instead.
+### 2. Server — Render
+Use **New → Blueprint** (reads [`render.yaml`](render.yaml)) or create a Web Service manually with **Root Directory** `server`, build `npm install`, start `npm start`, health check `/api/health`. Set the env vars above, then run `npm run seed` once from the Render Shell.
 
-**Add a module:** create `modules/<name>/` with an `index.js` exporting `{ mountPath, router, models }`, then add one line to `modules/index.js`.
-If a module ever needs to be scaled or deployed separately, its `index.js` is already the seam to cut along.
+### 3. Client — Vercel
+Import the repo, **Root Directory** `client`, framework Vite. Set `VITE_API_BASE_URL=https://<your-service>.onrender.com/api`. [`client/vercel.json`](client/vercel.json) rewrites every route to `index.html`, so `/admin` survives a refresh. Then put the Vercel URL into the server's `CLIENT_URL`.
+
+### Cold starts
+Free Render web services sleep after ~15 min idle (the first request takes 30–50 s) and Neon's free compute suspends after 5 min. Point a free uptime monitor (UptimeRobot, cron-job.org) at `/api/health` every 5 minutes to keep both awake.
+
+## Security notes
+- Passwords hashed with bcrypt; JWT-protected writes; helmet, CORS allow-list, rate limiting (global + contact form)
+- `trust proxy` is enabled so rate limits apply per visitor behind Render's proxy
+- Change the seeded admin password immediately in production
+
+---
+
+<div dir="rtl" align="right">
+
+## ملخص بالعربي
+
+موقع بورتفوليو شخصي كامل (واجهة + باك اند + لوحة تحكم). كل محتوى الموقع — النصوص، المشاريع، المهارات، الصور والسيرة الذاتية — بيتعدل من `/admin` بدون ما تلمس الكود.
+**`client/`** على Vercel، **`server/`** على Render، وقاعدة البيانات PostgreSQL على Neon. الباك اند مقسوم لموديولات مستقلة (Modular Monolith)، والموقع كله بيتحمّل بطلب واحد لتسريع الظهور.
+
+</div>

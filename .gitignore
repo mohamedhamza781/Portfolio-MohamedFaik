@@ -5,6 +5,6 @@ dist/
 !.env.example
 *.log
 .DS_Store
-backend/uploads/*
-!backend/uploads/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
 .vercel
