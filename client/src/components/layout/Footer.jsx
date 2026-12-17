@@ -124,7 +124,6 @@ const Footer = () => {
                 }
               }}
             />
-            {' '}and React
           </Typography>
         </Box>
       </Container>
