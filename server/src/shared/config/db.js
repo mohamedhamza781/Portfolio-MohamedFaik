@@ -30,13 +30,14 @@ const connectDB = async (attempts = 10) => {
       await sequelize.sync();
       ready = true;
       console.log('✅ PostgreSQL connected & tables synced');
-      return;
+      return true;
     } catch (err) {
       console.error(`❌ PostgreSQL connection failed (${i}/${attempts}): ${err.message}`);
       await new Promise((r) => setTimeout(r, Math.min(2000 * i, 10000)));
     }
   }
   console.error('❌ Giving up on PostgreSQL connection');
+  return false;
 };
 
 module.exports = { sequelize, connectDB, isReady };
