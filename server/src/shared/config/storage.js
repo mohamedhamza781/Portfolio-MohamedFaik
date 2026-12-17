@@ -2,7 +2,9 @@ const { S3Client } = require('@aws-sdk/client-s3');
 
 const required = ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_PUBLIC_URL'];
 
-const isConfigured = () => required.every((k) => process.env[k]);
+const missing = () => required.filter((k) => !(process.env[k] || '').trim());
+
+const isConfigured = () => missing().length === 0;
 
 let client = null;
 const getClient = () => {
@@ -22,4 +24,4 @@ const getClient = () => {
 
 const publicUrl = (key) => `${process.env.R2_PUBLIC_URL.replace(/\/+$/, '')}/${key}`;
 
-module.exports = { isConfigured, getClient, publicUrl, bucket: () => process.env.R2_BUCKET };
+module.exports = { isConfigured, missing, getClient, publicUrl, bucket: () => process.env.R2_BUCKET };

@@ -1,7 +1,7 @@
 const crypto = require('crypto');
 const { PutObjectCommand, DeleteObjectCommand } = require('@aws-sdk/client-s3');
 const ApiError = require('./ApiError');
-const { isConfigured, getClient, publicUrl, bucket } = require('../config/storage');
+const { isConfigured, missing, getClient, publicUrl, bucket } = require('../config/storage');
 
 const EXTENSIONS = {
   'image/jpeg': 'jpg',
@@ -14,7 +14,7 @@ const EXTENSIONS = {
 
 const ensureConfigured = () => {
   if (!isConfigured()) {
-    throw new ApiError(503, 'تخزين الملفات (Cloudflare R2) غير مُعدّ على السيرفر');
+    throw new ApiError(503, `تخزين الملفات (Cloudflare R2) غير مُعدّ — المتغيرات الناقصة: ${missing().join(', ')}`);
   }
 };
 
